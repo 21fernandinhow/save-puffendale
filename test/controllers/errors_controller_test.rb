@@ -1,13 +1,15 @@
 require "test_helper"
 
 class ErrorsControllerTest < ActionDispatch::IntegrationTest
-  test "should get not_found" do
-    get errors_not_found_url
-    assert_response :success
+  # "/404" and "/500" are served by public/*.html before reaching the router,
+  # so hit the controller through its named routes.
+  test "not found page returns 404" do
+    get errors_not_found_path
+    assert_response :not_found
   end
 
-  test "should get internal_server_error" do
-    get errors_internal_server_error_url
-    assert_response :success
+  test "internal server error page returns 500" do
+    get errors_internal_server_error_path
+    assert_response :internal_server_error
   end
 end

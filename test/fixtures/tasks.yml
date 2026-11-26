@@ -1,11 +1,18 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
+buy_milk:
+  name: Comprar leite
   completed: false
-  task_list: one
+  task_list: alice_groceries
+  updated_at: <%= 2.days.ago.to_fs(:db) %>
 
-two:
-  name: MyString
+buy_bread:
+  name: Comprar pão
+  completed: true
+  task_list: alice_groceries
+  updated_at: <%= 1.day.ago.to_fs(:db) %>
+
+wash_dishes:
+  name: Lavar louça
   completed: false
-  task_list: two
+  task_list: bob_chores

@@ -151,6 +151,7 @@ end
 - **No Turbo Streams or Turbo Frames** — all forms do full-page redirects
 - **No background job runner configured** — `WeeklyMagicPointsDecayJob` exists but needs a scheduler (Sidekiq/cron) to actually run
 - **Tailwind is CDN** — no build step, changes in CSS classes work immediately
-- **Test suite is mostly stubs** — tests exist but have no assertions implemented yet
+- **Tests use Minitest + fixtures** — fixture users `alice` (0 pts, normal) and `bob` (100 pts, hard), password `FIXTURE_PASSWORD`; use Devise `sign_in` in integration tests
+- **System tests patch Capybara** — `test/application_system_test_case.rb` works around Capybara 3.40 + recent Chrome reset error; remove when Capybara fixes it
 - **Home controller** renders different templates based on `user_signed_in?` (single action, two views)
 - **Magic points floor is 0** — `[magic_points - decay, 0].max` when applying decay
