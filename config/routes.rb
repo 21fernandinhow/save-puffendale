@@ -30,7 +30,7 @@ Rails.application.routes.draw do
   resource :game_mode, only: [:show, :update]
 
   # TaskLists and Tasks
-  resources :task_lists do
+  resources :task_lists, only: %i[show create update destroy] do
     collection do
       patch :reorder
     end

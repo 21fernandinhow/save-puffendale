@@ -40,6 +40,14 @@ class TaskTest < ActiveSupport::TestCase
     end
   end
 
+  test "uncompleting a task never takes magic points below zero" do
+    task = tasks(:buy_bread) # completed, alice has 0 points
+
+    task.update!(completed: false)
+
+    assert_equal 0, @user.reload.magic_points
+  end
+
   test "renaming a task does not change magic points" do
     assert_no_difference -> { @user.reload.magic_points } do
       @task.update!(name: "Comprar leite sem lactose")

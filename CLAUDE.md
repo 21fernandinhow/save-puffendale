@@ -38,12 +38,12 @@ tasks          id, name, completed (bool, default false), task_list_id
 ```ruby
 # Always: authenticate first, then set record, then check ownership
 before_action :authenticate_user!
-before_action :set_task_list, only: %i[show edit update destroy]
-before_action :require_ownership, only: %i[show edit update destroy]
+before_action :set_task_list, only: %i[show update destroy]
+before_action :require_ownership, only: %i[show update destroy]
 
 # Ownership check pattern
 def require_ownership
-  redirect_to task_lists_path, alert: "Acesso negado." unless @task_list.user == current_user
+  redirect_to home_path, alert: "Acesso negado." unless @task_list.user == current_user
 end
 
 # Scope records to current_user to prevent unauthorized access
@@ -69,14 +69,15 @@ has_many :tasks, -> { order(updated_at: :desc) }, dependent: :destroy
 after_update :update_magic_points, if: :saved_change_to_completed?
 
 # Enums: use string values
-enum difficulty: { easy: "easy", normal: "normal", hard: "hard" }
+enum :difficulty, { easy: "easy", normal: "normal", hard: "hard" }, validate: { allow_nil: true }
 
 # Game constants belong in the model
 WEEKLY_DECAY = { easy: 5, normal: 25, hard: 50 }
 
 # Bang methods for immediate point updates
 user.increment!(:magic_points, 10)
-user.decrement!(:magic_points, 10)
+# Removing points: floor at 0, never decrement! below zero
+user.update!(magic_points: [ user.magic_points.to_i - 10, 0 ].max)
 ```
 
 ## View Conventions
@@ -141,7 +142,8 @@ get "install"
 
 resource :game_mode, only: [:show, :update]
 
-resources :task_lists do
+resources :task_lists, only: %i[show create update destroy] do
+  patch :reorder, on: :collection
   resources :tasks  # /task_lists/:task_list_id/tasks/:id
 end
 ```
@@ -154,4 +156,5 @@ end
 - **Tests use Minitest + fixtures** — fixture users `alice` (0 pts, normal) and `bob` (100 pts, hard), password `FIXTURE_PASSWORD`; use Devise `sign_in` in integration tests
 - **System tests patch Capybara** — `test/application_system_test_case.rb` works around Capybara 3.40 + recent Chrome reset error; remove when Capybara fixes it
 - **Home controller** renders different templates based on `user_signed_in?` (single action, two views)
-- **Magic points floor is 0** — `[magic_points - decay, 0].max` when applying decay
+- **Magic points floor is 0** — for weekly decay and for unchecking tasks
+- **Build records outside loaded associations on create** — `Task.new(params.merge(task_list: @task_list))`, so a failed save that re-renders `task_lists/show` doesn't list an unsaved task

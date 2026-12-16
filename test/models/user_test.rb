@@ -42,6 +42,17 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "hard", User.find(users(:bob).id).difficulty
   end
 
+  test "rejects unknown difficulty" do
+    @user.difficulty = "impossivel"
+    assert_not @user.valid?
+    assert @user.errors.added?(:difficulty, :inclusion, value: "impossivel")
+  end
+
+  test "allows nil difficulty for legacy users" do
+    @user.difficulty = nil
+    assert @user.valid?
+  end
+
   # Weekly decay
 
   test "weekly decay amount follows difficulty" do

@@ -61,7 +61,7 @@ class TaskListsControllerTest < ActionDispatch::IntegrationTest
 
     get task_list_path(@other_list)
 
-    assert_redirected_to task_lists_path
+    assert_redirected_to home_path
     assert_equal "Acesso negado.", flash[:alert]
   end
 
@@ -82,8 +82,19 @@ class TaskListsControllerTest < ActionDispatch::IntegrationTest
 
     patch task_list_path(@other_list), params: { task_list: { name: "Hackeado" } }
 
-    assert_redirected_to task_lists_path
+    assert_redirected_to home_path
     assert_equal "Casa", @other_list.reload.name
+  end
+
+  test "does not rename list to blank name" do
+    sign_in @alice
+
+    patch task_list_path(@own_list), params: { task_list: { name: "" } }
+
+    assert_redirected_to task_list_path(@own_list)
+    assert_response :see_other
+    assert_equal "O nome da lista não pode ficar em branco.", flash[:alert]
+    assert_equal "Mercado", @own_list.reload.name
   end
 
   # Destroy
@@ -118,6 +129,14 @@ class TaskListsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal 0, work.reload.position
     assert_equal 1, @own_list.reload.position
+  end
+
+  test "reorder without ids is a bad request" do
+    sign_in @alice
+
+    patch reorder_task_lists_path, as: :json
+
+    assert_response :bad_request
   end
 
   test "reorder ignores another user's lists" do

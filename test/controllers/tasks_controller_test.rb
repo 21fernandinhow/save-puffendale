@@ -26,13 +26,13 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "does not create task without name" do
-    skip "BUG: re-rendering task_lists/show lists the unsaved task and raises a routing error (500)"
-
     assert_no_difference -> { Task.count } do
       post task_list_tasks_path(@task_list), params: { task: { name: "   " } }
     end
 
     assert_response :unprocessable_entity
+    assert_select "#tasklist-name-display", text: "Mercado"
+    assert_select ".alert-error", text: "O nome da tarefa não pode ficar em branco."
   end
 
   test "cannot create task in another user's list" do

@@ -9,11 +9,11 @@ class User < ApplicationRecord
   
     validates :name, presence: true
   
-    enum difficulty: {
+    enum :difficulty, {
         easy: "easy",
         normal: "normal",
         hard: "hard"
-    }
+    }, validate: { allow_nil: true }
   
     WEEKLY_DECAY = {
         easy: 5,

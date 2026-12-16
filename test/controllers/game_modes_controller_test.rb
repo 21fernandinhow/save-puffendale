@@ -34,6 +34,17 @@ class GameModesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "hard", @user.reload.difficulty
   end
 
+  test "rejects unknown difficulty" do
+    sign_in @user
+
+    patch game_mode_path, params: { user: { difficulty: "impossivel" } }
+
+    assert_response :unprocessable_entity
+    assert_select ".alert-error", text: "Modo de jogo inválido."
+    assert_select "span", text: /Modo de jogo atual: Normal/
+    assert_equal "normal", @user.reload.difficulty
+  end
+
   test "ignores params other than difficulty" do
     sign_in @user
 
