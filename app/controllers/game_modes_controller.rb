@@ -11,6 +11,8 @@ class GameModesController < ApplicationController
       if @user.update(game_mode_params)
         redirect_to game_mode_path, notice: "Modo de jogo definido."
       else
+        @user.restore_attributes([ :difficulty ])
+        flash.now[:alert] = "Modo de jogo inválido."
         render :show, status: :unprocessable_entity
       end
     end

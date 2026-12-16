@@ -1,9 +1,16 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
-  user: one
+alice_groceries:
+  name: Mercado
+  user: alice
+  position: 0
 
-two:
-  name: MyString
-  user: two
+alice_work:
+  name: Trabalho
+  user: alice
+  position: 1
+
+bob_chores:
+  name: Casa
+  user: bob
+  position: 0

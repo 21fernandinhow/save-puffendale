@@ -12,7 +12,7 @@ class Task < ApplicationRecord
     if completed
       user.increment!(:magic_points, 10)
     else
-      user.decrement!(:magic_points, 10)
+      user.update!(magic_points: [ user.magic_points.to_i - 10, 0 ].max)
     end
   end
   

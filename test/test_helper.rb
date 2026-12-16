@@ -10,6 +10,14 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # Password shared by every user fixture
+    FIXTURE_PASSWORD = "senha123"
+  end
+end
+
+module ActionDispatch
+  class IntegrationTest
+    # Provides sign_in / sign_out helpers for Devise
+    include Devise::Test::IntegrationHelpers
   end
 end

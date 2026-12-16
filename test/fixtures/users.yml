@@ -1,13 +1,15 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
-  email: MyString
-  magic_points: 1
-  password_digest: MyString
+alice:
+  name: Alice
+  email: alice@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "senha123") %>
+  magic_points: 0
+  difficulty: normal
 
-two:
-  name: MyString
-  email: MyString
-  magic_points: 1
-  password_digest: MyString
+bob:
+  name: Bob
+  email: bob@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "senha123") %>
+  magic_points: 100
+  difficulty: hard
